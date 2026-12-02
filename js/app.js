@@ -212,7 +212,8 @@ function collectRaw(){
   const pair=(t,s)=>[val(t),S2C[val(s)]||'p'];
   return {
     v:1,n:val('g-name')||val('d-material'),d:val('g-designer'),c:val('g-client'),
-    t:new Date().toISOString().slice(0,10),x:state.demo?1:0,
+    // El ejemplo usa una fecha fija: así su QR simple apunta siempre al mismo archivo publicado
+    t:state.demo?DEMO.date:new Date().toISOString().slice(0,10),x:state.demo?1:0,
     f:state.fibers.filter(f=>str(f.fiber)||f.pct).map(f=>[str(f.fiber),parseFloat(f.pct)||null,str(f.origin),S2C[f.status]||'p']),
     ch:chainStages.map(s=>pair(`chain-${s.id}-note`,`chain-${s.id}-status`)),
     s:val('l-supplier'),ce:pair('l-certs','l-certs-status'),ca:pair('l-care','l-care-status'),en:pair('l-end','l-end-status'),
@@ -323,7 +324,7 @@ function makeQR(text){
   return {n,cells};
 }
 // Tamaño mínimo de impresión: ~0,35 mm por módulo para que un teléfono lo lea de cerca
-function qrMinMM(qr){return Math.ceil((qr.n+8)*0.35)}
+function qrMinMM(qr){return Math.max(20,Math.ceil((qr.n+8)*0.35))} // nunca menos de 2 cm sobre tela
 function qrSVG(qr,{margin=4,caption=''}={}){
   const s=qr.n+margin*2,h=caption?s+7:s;
   const mm=caption?` width="${qrMinMM(qr)}mm" height="${(qrMinMM(qr)*h/s).toFixed(1)}mm"`:'';
@@ -332,15 +333,30 @@ function qrSVG(qr,{margin=4,caption=''}={}){
   return `<svg xmlns="http://www.w3.org/2000/svg"${mm} viewBox="0 0 ${s} ${h}" shape-rendering="crispEdges" role="img" aria-label="Código QR de la etiqueta ampliada"><rect width="${s}" height="${h}" fill="#fff"/><path d="${d}" fill="#000"/>${text}</svg>`;
 }
 
-function labelHTML(m,{notes=true,code='',qr='',qrMM=0,qrError='',qrWarn='',viewer=false}={}){
+function qrSectionHTML({code,qr,qrMM,qrError,qrWarn,mode,id,url}){
+  const cm=(qrMM/10).toLocaleString('es-CL');
+  const sw=`<div class="qr-mode no-print" role="group" aria-label="Tipo de QR">
+      <button type="button" class="qr-opt" aria-pressed="${mode==='simple'}" onclick="setQRMode('simple')">QR simple (recomendado)</button>
+      <button type="button" class="qr-opt" aria-pressed="${mode==='full'}" onclick="setQRMode('full')">QR con todos los datos</button>
+    </div>`;
+  const text=qrError?`<p class="qr-error">${esc(qrError)}</p>`
+    :mode==='simple'
+    ?`<p>Fácil de escanear: el código solo lleva un enlace corto. Imprímelo de al menos ${cm} cm de lado junto al código de control.</p>
+      <div class="no-print"><p><b>Para que funcione, publica el archivo de esta etiqueta:</b></p>
+      <ol class="qr-steps"><li>Descarga el archivo <b>${esc(id)}.json</b>.</li><li>En tu repositorio de GitHub, entra a la carpeta <b>etiquetas</b> y súbelo con <i>Add file → Upload files</i>.</li><li>Espera un par de minutos y <a href="${esc(url)}" target="_blank" rel="noopener">abre el enlace del QR</a> para comprobarlo.</li></ol>
+      <button type="button" class="btn primary small-btn" onclick="downloadJSON()">Descargar ${esc(id)}.json</button></div>`
+    :`<p>Lleva todos los datos dentro del código: funciona sin publicar nada, pero es más denso y cuesta más escanearlo. Imprímelo de al menos ${cm} cm de lado.</p>`;
+  return `<section class="lqr-wrap">${sw}<div class="lqr">${qr?`<div class="qr-box" style="--qr-mm:${qrMM}mm">${qr}</div>`:''}<div class="lqr-text"><h4>Etiqueta en línea</h4>${text}<p>Código de control: <b class="code">${esc(code)}</b></p>${qrWarn?`<p class="qr-warn">${esc(qrWarn)}</p>`:''}</div></div></section>`;
+}
+function labelHTML(m,{notes=true,code='',qrInfo=null,viewer=false,stored=false}={}){
   const row=(name,text,status,empty)=>`<div class="lrow"><dt>${esc(name)}</dt><dd><span class="ltext${text?'':' unknown'}">${esc(text||empty)}</span>${badge(status)}</dd></div>`;
   const comp=m.fibers.length?m.fibers.map(f=>row(`${f.fiber}${f.pct!=null?' '+pct(f.pct):''}`,f.origin?'Origen: '+f.origin:'',f.status,'Origen no informado')).join('')+(m.total<100?row(`${pct(100-m.total)} restante`,'','pending','No informado'):''):row('Composición','','pending','No informado');
   const prod=m.chain.filter(c=>['fibra','proceso','tejido','tenido','confeccion','transporte'].includes(c.id)).map(c=>row(c.name,c.note,c.status,'No informado')).join('');
   const use=m.chain.find(c=>c.id==='uso');
   const proc=notes&&m.process?`<details class="lnotes"><summary>Cómo se tomó esta decisión (notas del proceso de diseño)</summary>${m.process.map(s=>`<section class="lproc"><h4>${esc(s.title)}</h4><dl>${s.items.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v?esc(v):'<span class="muted">Sin registrar</span>'}</dd></div>`).join('')}</dl></section>`).join('')}</details>`:'';
   const verify=viewer
-    ?`<section class="lverify"><h4>Comprueba esta etiqueta</h4><p>Código de control: <b class="code">${esc(code)}</b></p><p>Compáralo con el código impreso junto al QR en la prenda. Si coinciden, estás viendo la misma etiqueta que preparó quien diseñó la prenda. El código no certifica que los datos sean ciertos: para eso mira el estado de cada dato.</p></section>`
-    :`<section class="lqr">${qr?`<div class="qr-box" style="--qr-mm:${qrMM}mm">${qr}</div>`:''}<div class="lqr-text"><h4>Etiqueta en línea</h4>${qrError?`<p class="qr-error">${esc(qrError)}</p>`:`<p>Escanea el código para abrir esta etiqueta ampliada en un teléfono. Imprímelo junto al código de control en la etiqueta colgante o interior de la prenda, de al menos ${(qrMM/10).toLocaleString('es-CL')} cm de lado. Mientras más texto tenga la etiqueta, más denso es el código.</p>`}<p>Código de control: <b class="code">${esc(code)}</b></p>${qrWarn?`<p class="qr-warn">${esc(qrWarn)}</p>`:''}</div></section>`;
+    ?`<section class="lverify"><h4>Comprueba esta etiqueta</h4><p>Código de control: <b class="code">${esc(code)}</b></p>${stored?`<p class="ok-note">Los datos publicados coinciden con este código: no se modificaron desde que se generó la etiqueta.</p>`:''}<p>Compáralo con el código impreso junto al QR en la prenda. Si coinciden, estás viendo la misma etiqueta que preparó quien diseñó la prenda. El código no certifica que los datos sean ciertos: para eso mira el estado de cada dato.</p></section>`
+    :(qrInfo?qrSectionHTML(qrInfo):'');
   return `<header class="lhead">
     <div class="lbrand"><img class="llogo" src="media/img/revalora-logo.png" alt="" width="36" height="36"><span>REVALORA</span></div>
     <p class="lkind">Etiqueta ampliada de la prenda${m.demo?' (ejemplo con datos ficticios)':''}</p>
@@ -359,18 +375,42 @@ function labelHTML(m,{notes=true,code='',qr='',qrMM=0,qrError='',qrWarn='',viewe
   ${proc}`;
 }
 
-let current=null; // última etiqueta generada: {m, json, url, code, qr}
+// Dos QR por etiqueta:
+//  simple: solo un enlace corto (#l=ID); la etiqueta se lee de etiquetas/ID.json publicado en GitHub.
+//          ID = código de control sin guion, así la página comprueba que el archivo no fue modificado.
+//  full:   todos los datos dentro del enlace (#e=...); no necesita publicar nada, pero es más denso.
+let current=null; // última etiqueta generada: {m, json, code, id, simple:{url,qr}, full:{url,qr}, url, qr}
+function selectQR(){
+  if(!current)return;
+  const mode=state.qrMode==='full'?'full':'simple';
+  const pick=current[mode]||{url:'',qr:null};
+  current.mode=mode;current.url=pick.url;current.qr=pick.qr;
+}
+function renderLabel(){
+  if(!current)return;
+  selectQR();
+  const base=publicBase();
+  const qrWarn=current.qr&&!isReachable(base)?'Este QR apunta a una dirección que un teléfono no puede abrir. Escribe la dirección pública de REVALORA en «Dirección pública para el QR».':'';
+  const qrError=current.qr?'':(current.error||'No se pudo generar el QR.');
+  $('labelOut').innerHTML=labelHTML(current.m,{code:current.code,qrInfo:{code:current.code,qr:current.qr?qrSVG(current.qr):'',qrMM:current.qr?qrMinMM(current.qr):0,qrError,qrWarn,mode:current.mode,id:current.id,url:current.url}});
+  document.querySelectorAll('.qr-dl').forEach(b=>b.disabled=!current.qr);
+}
+function setQRMode(mode){
+  state.qrMode=mode;save();renderLabel();
+  const b=document.querySelector(`.qr-opt[onclick="setQRMode('${mode}')"]`);if(b)b.focus();
+}
+function downloadJSON(){
+  if(!current)return;
+  downloadBlob(new Blob([current.json],{type:'application/json'}),current.id+'.json');
+}
 async function makeLabel(){
   const raw=collectRaw(),json=JSON.stringify(raw);
   const m=Object.assign(modelFromRaw(raw),{process:processNotes()});
-  const code=controlCode(json),base=publicBase();
-  current={m,json,code,url:'',qr:null};
-  let qrError='';
-  try{current.url=base+'#e='+await encodePayload(json);current.qr=makeQR(current.url)}
-  catch(e){qrError=e.message||'No se pudo generar el QR.'}
-  const qrWarn=current.qr&&!isReachable(base)?'Este QR apunta a una dirección que un teléfono no puede abrir. Escribe la dirección pública de REVALORA en «Dirección pública para el QR».':'';
-  $('labelOut').innerHTML=labelHTML(m,{code,qr:current.qr?qrSVG(current.qr):'',qrMM:current.qr?qrMinMM(current.qr):0,qrError,qrWarn});
-  document.querySelectorAll('.qr-dl').forEach(b=>b.disabled=!current.qr);
+  const code=controlCode(json),base=publicBase(),id=code.replace('-','');
+  current={m,json,code,id,simple:null,full:null,error:''};
+  try{const url=base+'#l='+id;current.simple={url,qr:makeQR(url)}}catch(e){current.error=e.message}
+  try{const url=base+'#e='+await encodePayload(json);current.full={url,qr:makeQR(url)}}catch(e){current.error=current.error||e.message}
+  renderLabel();
   const wrap=$('labelWrap');
   wrap.classList.remove('hidden');
   document.body.classList.add('has-label');
@@ -427,22 +467,48 @@ function downloadQR(kind){
 }
 
 // ---------- Vista pública (al escanear el QR) ----------
+const home=()=>location.href.split('#')[0];
+function viewerHost(){document.body.classList.add('viewer');const h=$('viewer');h.classList.remove('hidden');return h}
+function viewerError(title,msg){
+  viewerHost().innerHTML=`<div class="viewer-error"><h1>${esc(title)}</h1><p>${esc(msg)}</p><p><a href="${esc(home())}">Ir a REVALORA</a></p></div>`;
+}
+function renderViewer(json,{stored=false}={}){
+  const raw=JSON.parse(json);
+  if(!raw||raw.v!==1)throw new Error('version');
+  const m=modelFromRaw(raw);
+  document.title='Etiqueta ampliada: '+m.name;
+  viewerHost().innerHTML=`<article class="label-out zigzag" aria-labelledby="label-title">${labelHTML(m,{notes:false,code:controlCode(json),viewer:true,stored})}</article>
+    <p class="viewer-foot">Etiqueta preparada con <a href="${esc(home())}">REVALORA</a>, una metodología para decidir materiales de prendas con información.</p>`;
+}
+// QR con todos los datos (#e=...)
 async function openViewer(payload){
-  document.body.classList.add('viewer');
-  const host=$('viewer');host.classList.remove('hidden');
-  const home=location.href.split('#')[0];
+  viewerHost();
   try{
-    if(!('DecompressionStream' in window)&&payload[0]==='z')throw new Error('old');
-    const json=await decodePayload(payload);
-    const raw=JSON.parse(json);
-    if(!raw||raw.v!==1)throw new Error('version');
-    const m=modelFromRaw(raw);
-    document.title='Etiqueta ampliada: '+m.name;
-    host.innerHTML=`<article class="label-out zigzag" aria-labelledby="label-title">${labelHTML(m,{notes:false,code:controlCode(json),viewer:true})}</article>
-      <p class="viewer-foot">Etiqueta preparada con <a href="${esc(home)}">REVALORA</a>, una metodología para decidir materiales de prendas con información.</p>`;
+    if(!('DecompressionStream' in window)&&'bz'.includes(payload[0]))throw new Error('old');
+    renderViewer(await decodePayload(payload));
   }catch(e){
-    host.innerHTML=`<div class="viewer-error"><h1>No se pudo abrir esta etiqueta</h1><p>${e.message==='old'?'Tu navegador no puede leer el código. Actualízalo o ábrelo en otro navegador.':'El enlace está incompleto o dañado. Vuelve a escanear el QR de la prenda.'}</p><p><a href="${esc(home)}">Ir a REVALORA</a></p></div>`;
+    viewerError('No se pudo abrir esta etiqueta',e.message==='old'?'Tu navegador no puede leer el código. Actualízalo o ábrelo en otro navegador.':'El enlace está incompleto o dañado. Vuelve a escanear el QR de la prenda.');
   }
+}
+// QR simple (#l=ID): lee etiquetas/ID.json y comprueba que su huella sea el ID
+function getText(url){
+  return new Promise((res,rej)=>{
+    const x=new XMLHttpRequest();
+    x.open('GET',url+'?t='+Date.now()); // evita la copia en caché
+    x.onload=()=>(x.status===200||(x.status===0&&x.responseText))?res(x.responseText):rej(new Error('missing'));
+    x.onerror=()=>rej(new Error('missing'));
+    x.send();
+  });
+}
+async function openStored(id){
+  viewerHost().innerHTML='<p class="viewer-foot">Cargando la etiqueta…</p>';
+  let text;
+  try{text=await getText(`etiquetas/${id}.json`)}
+  catch(e){return viewerError('Esta etiqueta todavía no está publicada',`Quien diseñó la prenda debe subir el archivo «${id}.json» a la carpeta «etiquetas» de REVALORA. Vuelve a escanear el código en unos minutos.`)}
+  const json=text.trim();
+  if(controlCode(json).replace('-','')!==id)return viewerError('Los datos publicados no coinciden con esta prenda','El archivo publicado se modificó después de generar el QR o no corresponde a esta prenda. Por eso no se muestra.');
+  try{renderViewer(json,{stored:true})}
+  catch(e){viewerError('No se pudo abrir esta etiqueta','El archivo publicado está dañado.')}
 }
 
 // ---------- Ejemplo completo ----------
@@ -465,7 +531,7 @@ function startDemo(){
   $('demoBar').classList.remove('hidden');
   go(0);
 }
-function demoToLabel(){go(LAST_STEP);makeLabel()}
+function demoToLabel(){go(LAST_STEP);return makeLabel()}
 function exitDemo(){location.reload()}
 
 // Al imprimir o guardar en PDF, las notas del proceso salen desplegadas
@@ -475,7 +541,10 @@ window.addEventListener('afterprint',()=>{const d=document.querySelector('.lnote
 
 // ---------- Inicio ----------
 const viewerMatch=location.hash.match(/^#e=([A-Za-z0-9_-]+)$/);
-if(viewerMatch){
+const storedMatch=location.hash.match(/^#l=([0-9A-F]{8})$/i);
+if(storedMatch){
+  openStored(storedMatch[1].toUpperCase());
+}else if(viewerMatch){
   openViewer(viewerMatch[1]);
 }else{
   buildChain();

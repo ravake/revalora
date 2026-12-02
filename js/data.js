@@ -41,6 +41,7 @@ const chainStages=[
 
 // Ejemplo completo para el botón "Ver un ejemplo" (datos ficticios)
 const DEMO={
+ date:"2026-12-01",
  initial:"A",
  materials:["cotton","rpoly","polyester"],
  openMaterial:"rpoly",

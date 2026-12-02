@@ -330,7 +330,17 @@ td ul{margin:0;padding-left:1rem}
 .label-actions .btn:disabled{opacity:.45}
 
 /* QR y verificación */
-.lqr{display:flex;gap:1.5rem;align-items:flex-start;border-top:1.5px solid var(--line);padding:1.25rem 0 .5rem}
+.lqr-wrap{border-top:1.5px solid var(--line);padding-top:1.1rem}
+.qr-mode{display:inline-flex;flex-wrap:wrap;gap:.25rem;background:var(--sage-2);border:1.5px solid var(--sage-line);border-radius:999px;padding:.25rem;margin-bottom:1rem}
+.qr-opt{min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--brown);font-weight:700;font-size:.92rem;padding:.4rem 1rem;transition:background-color 140ms ease,color 140ms ease}
+.qr-opt[aria-pressed="true"]{background:var(--brown);color:var(--paper)}
+.qr-opt:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.qr-opt[aria-pressed="false"]:hover{background:var(--sage)}}
+.qr-steps{margin:.2rem 0 .9rem;padding-left:1.2rem;font-size:.95rem;max-width:56ch}
+.qr-steps li{margin:.2rem 0}
+.qr-steps a{color:var(--brown);font-weight:700}
+.ok-note{background:var(--sage);border-left:4px solid var(--brown);border-radius:6px;padding:.45rem .75rem;font-weight:600}
+.lqr{display:flex;gap:1.5rem;align-items:flex-start;padding:0 0 .5rem}
 .qr-box{flex:none;width:132px;background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:4px}
 .qr-box svg{display:block;width:100%;height:auto}
 .lqr-text h4,.lverify h4{font-size:1.05rem;margin-bottom:.4rem}
@@ -375,6 +385,8 @@ body.viewer .app{display:none}
   .legend dt{min-width:0}
   .legend div{flex-direction:column;gap:.3rem}
   .lqr{flex-direction:column}
+  .qr-mode{display:flex;width:100%;border-radius:var(--r-m)}
+  .qr-opt{flex:1 1 0;border-radius:var(--r-s);padding:.45rem .5rem;line-height:1.2}
   .qr-box{width:150px}
   .step-tab{flex-direction:column;gap:.1rem;padding:.3rem .2rem;border-radius:var(--r-s)}
   .step-l{font-size:.72rem}
@@ -400,7 +412,7 @@ body.viewer .app{display:none}
 @media (prefers-reduced-motion:reduce){
   .panel.active,.reflect,.ficha{animation:fade 160ms ease}
   .label-wrap.reveal .label-out{animation:fade 160ms ease}
-  .btn:active,.pick:active,.mat:active,.step-tab:active{transform:none}
+  .btn:active,.pick:active,.mat:active,.step-tab:active,.qr-opt:active{transform:none}
 }
 @keyframes fade{from{opacity:0}}
 
@@ -418,7 +430,7 @@ body.viewer .app{display:none}
   .lhead,.st,.llogo{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .lsec,.lrow,.lproc,.lqr{break-inside:avoid}
   .qr-box{width:var(--qr-mm,40mm);padding:0;border:0}
-  .qr-warn,.demo-bar{display:none!important}
+  .qr-warn,.demo-bar,.no-print{display:none!important}
   .stepper{position:static}
   body.viewer{background:var(--paper)}
   body.viewer .viewer{padding:0}

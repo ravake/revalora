@@ -3,70 +3,151 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>REVALORA: decidir los materiales de una prenda</title>
-<meta name="description" content="Metodología para estudiantes de diseño de indumentaria y textil: elegir materiales con información y preparar una etiqueta ampliada honesta para el cliente.">
-<meta name="theme-color" content="#F1F3F2">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>REVALORA: valora lo que sabes, declara lo que falta</title>
+<meta name="description" content="Metodología para diseñadores de indumentaria y textil: elegir materiales con información y preparar una etiqueta ampliada honesta para el cliente.">
+<meta name="theme-color" content="#DCE4BE">
+<link rel="icon" href="media/img/revalora-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="media/img/revalora-logo.png">
 <link rel="canonical" href="https://ravake.github.io/revalora/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="REVALORA: decidir los materiales de una prenda">
-<meta property="og:description" content="Una metodología para estudiantes de diseño de indumentaria y textil: decidir con información y contar al cliente lo que se sabe, y lo que no, de una prenda.">
+<meta property="og:title" content="REVALORA: valora lo que sabes, declara lo que falta">
+<meta property="og:description" content="Una metodología para diseñadores de indumentaria y textil: decidir con información y contar al cliente lo que se sabe, y lo que no, de una prenda.">
 <meta property="og:url" content="https://ravake.github.io/revalora/">
+<meta property="og:image" content="https://ravake.github.io/revalora/media/img/revalora-logo.png">
 <meta property="og:locale" content="es_CL">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
+<link rel="preload" href="media/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <a class="skip" href="#recorrido">Ir al recorrido</a>
 <div class="app">
 
-  <header class="top">
-    <div class="brand" aria-label="REVALORA">REVALORA</div>
-    <div class="top-actions">
-      <button class="btn small-btn" type="button" onclick="startDemo()">Ver un ejemplo completo</button>
-      <button class="btn ghost small-btn" type="button" onclick="resetAll()">Empezar de nuevo</button>
+  <!-- Portada -->
+  <header class="band">
+    <div class="wrap">
+      <div class="top-actions">
+        <button class="btn small-btn" type="button" onclick="startDemo()">Ver un ejemplo completo</button>
+        <button class="btn ghost small-btn" type="button" onclick="resetAll()">Empezar de nuevo</button>
+      </div>
+      <div class="hero">
+        <div class="hero-card zigzag">
+          <div class="lockup"><img src="media/img/revalora-logo.png" alt="" width="150" height="150"><span class="wordmark">REVALORA</span></div>
+          <div class="hero-copy">
+            <p class="tagline">Metodología para elegir materiales textiles sabiendo qué puedes afirmar sobre ellos</p>
+            <h1>Valora lo que sabes, declara lo que falta</h1>
+          </div>
+        </div>
+        <svg class="hero-art" viewBox="0 0 640 300" aria-hidden="true" focusable="false">
+          <!-- algodón -->
+          <g class="art" style="--d:120ms">
+            <circle cx="62" cy="58" r="24"/><circle cx="94" cy="48" r="26"/><circle cx="92" cy="84" r="22"/><circle cx="60" cy="90" r="21"/><circle cx="78" cy="70" r="20"/>
+            <path d="M76 104c-4 18-6 34-4 52h6c-2-18 0-34 4-50z"/>
+            <path d="M72 128c-22-6-38 2-46 20 22 6 38-2 46-20z"/><path d="M80 120c20-10 38-6 48 10-20 10-38 6-48-10z"/>
+          </g>
+          <!-- flores -->
+          <g class="art" style="--d:200ms">
+            <path d="M178 160c2-40 6-80 22-118" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+            <path d="M188 112c-18-14-36-12-46 2 18 12 34 10 46-2z"/><path d="M194 84c14-16 32-18 44-6-14 14-30 16-44 6z"/>
+            <g transform="translate(200 40)"><circle r="9" cx="0" cy="-12"/><circle r="9" cx="11" cy="-4"/><circle r="9" cx="7" cy="10"/><circle r="9" cx="-7" cy="10"/><circle r="9" cx="-11" cy="-4"/><circle r="5" class="cut"/></g>
+            <g transform="translate(160 60) scale(.7)"><circle r="9" cx="0" cy="-12"/><circle r="9" cx="11" cy="-4"/><circle r="9" cx="7" cy="10"/><circle r="9" cx="-7" cy="10"/><circle r="9" cx="-11" cy="-4"/><circle r="5" class="cut"/></g>
+            <g transform="translate(232 70) scale(.6)"><circle r="9" cx="0" cy="-12"/><circle r="9" cx="11" cy="-4"/><circle r="9" cx="7" cy="10"/><circle r="9" cx="-7" cy="10"/><circle r="9" cx="-11" cy="-4"/><circle r="5" class="cut"/></g>
+          </g>
+          <!-- carrete e hilo -->
+          <g class="art" style="--d:60ms">
+            <rect x="270" y="22" width="64" height="13" rx="4"/><rect x="270" y="113" width="64" height="13" rx="4"/>
+            <rect x="279" y="35" width="46" height="78"/>
+            <g class="cut-lines"><path d="M279 48h46M279 60h46M279 72h46M279 84h46M279 96h46"/></g>
+            <path d="M325 102c26 6 22 40 50 34s24-34 52-20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <!-- aguja -->
+          <g class="art" style="--d:260ms">
+            <path d="M372 104l40-86" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="406" cy="31" rx="2" ry="6" transform="rotate(25 406 31)" class="cut"/>
+          </g>
+          <!-- tijeras -->
+          <g class="art" style="--d:160ms">
+            <circle cx="452" cy="104" r="14" fill="none" stroke="currentColor" stroke-width="7"/>
+            <circle cx="486" cy="112" r="14" fill="none" stroke="currentColor" stroke-width="7"/>
+            <path d="M462 92l68-62 6 6-62 66zM476 100l50-74 7 4-46 80z"/>
+          </g>
+          <!-- colgador -->
+          <g class="art" style="--d:300ms">
+            <path d="M580 50a12 12 0 1 1 14 12v10l-52 36h104l-52-36" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+          </g>
+          <!-- oveja -->
+          <g class="art" style="--d:0ms">
+            <circle cx="196" cy="206" r="22"/><circle cx="226" cy="194" r="24"/><circle cx="258" cy="196" r="22"/><circle cx="282" cy="214" r="20"/><circle cx="262" cy="236" r="22"/><circle cx="226" cy="240" r="22"/><circle cx="194" cy="232" r="20"/>
+            <rect x="196" y="200" width="80" height="40"/>
+            <ellipse cx="306" cy="208" rx="22" ry="15"/><path d="M296 196c-6-10-2-16 6-14 4 4 2 10-6 14z"/>
+            <circle cx="311" cy="204" r="2.6" class="cut"/>
+            <rect x="200" y="248" width="9" height="40" rx="4"/><rect x="220" y="252" width="9" height="36" rx="4"/><rect x="254" y="252" width="9" height="36" rx="4"/><rect x="272" y="248" width="9" height="40" rx="4"/>
+          </g>
+          <!-- rollo de tela -->
+          <g class="art" style="--d:220ms">
+            <g transform="rotate(-10 400 220)">
+              <rect x="336" y="180" width="128" height="84" rx="8"/>
+              <g class="cut-lines"><path d="M350 198h74M350 212h96M350 226h84M350 240h96M350 254h64"/></g>
+            </g>
+          </g>
+          <!-- etiqueta colgante -->
+          <g class="art" style="--d:100ms">
+            <path d="M500 148c10 6 14 18 22 26" fill="none" stroke="currentColor" stroke-width="3"/>
+            <g transform="rotate(-28 536 216)"><path d="M514 184h44v66a6 6 0 0 1-6 6h-32a6 6 0 0 1-6-6z"/><path d="M514 184l22-16 22 16z"/><circle cx="536" cy="184" r="5" class="cut"/></g>
+          </g>
+          <!-- ramas -->
+          <g class="art" style="--d:340ms">
+            <path d="M40 290c4-40 12-70 30-96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M52 232c-18-6-30 0-36 14 18 6 30 0 36-14zM60 210c-16-10-28-6-34 6 16 10 28 6 34-6zM56 252c18-4 28 4 32 18-18 4-28-4-32-18zM64 226c16-8 28-2 32 12-16 8-28 2-32-12z"/>
+            <path d="M608 290c-2-44 0-80 8-116" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M606 234c-20-4-32 4-36 18 20 4 32-4 36-18zM610 206c-18-6-30 2-34 16 18 6 30-2 34-16zM612 222c16-12 30-8 36 4-16 12-30 8-36-4zM610 254c16-10 28-6 34 6-16 10-28 6-34-6z"/>
+          </g>
+          <!-- puntos -->
+          <g class="art dots" style="--d:380ms"><circle cx="136" cy="26" r="3.5"/><circle cx="246" cy="124" r="3"/><circle cx="352" cy="136" r="3.5"/><circle cx="440" cy="20" r="3"/><circle cx="508" cy="282" r="3.5"/><circle cx="130" cy="290" r="3"/><circle cx="18" cy="120" r="3"/><circle cx="330" cy="292" r="3"/><circle cx="626" cy="28" r="3"/></g>
+        </svg>
+      </div>
     </div>
   </header>
+
+  <!-- Contexto y metodología -->
+  <section class="intro" aria-labelledby="intro-title">
+    <div class="intro-main">
+      <h2 id="intro-title" class="intro-h">Diseño textil × diseño post-capitalista</h2>
+      <p>El valor de un material textil se decide antes de conocerlo: precio, marca y apariencia ordenan qué fibras «merecen» elegirse. El diseño organiza recursos y construye deseo (Wizinsky, 2022): al elegir y al etiquetar, reproducimos o transformamos esas jerarquías.</p>
+      <p class="tension"><b>Tensión:</b> elegimos por lo que creemos del material y declaramos al cliente menos de lo que sabemos.</p>
+      <dl class="facts">
+        <div><dt>¿Para quién?</dt><dd>Diseñadores de indumentaria y textil que eligen materiales para una prenda concreta, ya sea para un encargo, una colección o un proyecto propio.</dd></div>
+        <div><dt>Objetivo</dt><dd class="strong">Reconocer y cuestionar los sesgos con que valoramos los materiales, y declarar la elección en una etiqueta ampliada honesta.</dd></div>
+        <div><dt>¿Qué decides?</dt><dd>Qué tejido o mezcla usar, casi siempre con información incompleta sobre su origen y su fabricación.</dd></div>
+        <div><dt>¿Con qué límites?</dt><dd>La función de la prenda, el presupuesto, lo que está disponible y lo que exige el encargo.</dd></div>
+      </dl>
+      <p class="affects"><b>Afecta a:</b> cliente, trabajadores de la cadena y entorno.</p>
+      <div class="intro-cta"><a class="btn primary" href="#recorrido">Comenzar el recorrido</a><button class="btn" type="button" onclick="startDemo()">Ver un ejemplo completo</button></div>
+    </div>
+    <div class="intro-steps">
+      <h2 class="intro-h">Metodología: cinco etapas, una etiqueta</h2>
+      <p class="intro-sub">Enseña mientras se usa: cada etapa explica un concepto justo cuando lo necesitas.</p>
+      <ol class="stepcards">
+        <li class="stepcard"><span class="stepcard-n">01</span><div class="stepcard-name"><b>Tu prenda</b><span class="pill-tag">Criterios del encargo</span></div><p>Defines prenda, uso, requisitos y cliente.<em>¿Qué necesita la prenda y qué solo me gusta?</em></p></li>
+        <li class="stepcard lime"><span class="stepcard-n">02</span><div class="stepcard-name"><b>Reconocer</b><span class="pill-tag">Tus sesgos</span></div><p>Eliges un tejido por intuición y escribes por qué.<em>¿Hablaste del material o de lo que crees de él?</em></p></li>
+        <li class="stepcard"><span class="stepcard-n">03</span><div class="stepcard-name"><b>Explorar</b><span class="pill-tag">Más alternativas</span></div><p>Recorres fichas por fibra, tejido y lote.<em>¿Por qué este material nunca estuvo en tu lista?</em></p></li>
+        <li class="stepcard lime"><span class="stepcard-n">04</span><div class="stepcard-name"><b>Contrastar</b><span class="pill-tag">Preguntas al proveedor</span></div><p>Comparas y registras la cadena con el tipo de cada dato.<em>¿Quién paga el costo? ¿Qué no sabes y por qué?</em></p></li>
+        <li class="stepcard"><span class="stepcard-n">05</span><div class="stepcard-name"><b>Decidir</b><span class="pill-tag">Etiqueta y QR</span></div><p>Eliges, explicas qué cambió y completas la etiqueta.<em>¿Pondrías tu nombre en todo lo que afirma?</em></p></li>
+      </ol>
+    </div>
+  </section>
 
   <div id="demoBar" class="demo-bar hidden" role="status">
     <p><b>Estás viendo un ejemplo completo con datos ficticios.</b> Recorre las etapas para ver cómo se responde cada una, o ve directo al resultado. Tus propias respuestas no se modifican.</p>
     <div class="demo-actions"><button class="btn primary small-btn" type="button" onclick="demoToLabel()">Ver la etiqueta del ejemplo</button><button class="btn small-btn" type="button" onclick="exitDemo()">Salir del ejemplo</button></div>
   </div>
 
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-text">
-      <h1 id="hero-title">Elige el material de tu prenda sabiendo qué puedes afirmar sobre ella</h1>
-      <p class="hero-lead">REVALORA es un recorrido de cinco etapas para decidir con información y contarle al cliente, con honestidad, lo que se sabe y lo que todavía no se sabe de los materiales y del origen de una prenda.</p>
-      <dl class="brief">
-        <div><dt>Para quién es</dt><dd>Estudiantes de diseño de indumentaria o diseño textil que están seleccionando materiales para una prenda concreta, en un proyecto académico o de diseño.</dd></div>
-        <div><dt>Qué decides</dt><dd>Qué tejido o mezcla usar, casi siempre con información incompleta sobre su origen y su fabricación.</dd></div>
-        <div><dt>Con qué límites</dt><dd>La función de la prenda, el presupuesto, lo que está disponible y lo que exige el proyecto o el encargo.</dd></div>
-        <div><dt>Qué obtienes</dt><dd>Una decisión argumentada y una etiqueta ampliada para explicar al cliente qué está confirmado y qué falta por investigar.</dd></div>
-      </dl>
-    </div>
-    <figure class="hero-label" aria-label="Ejemplo de etiqueta ampliada con datos verificados, declarados y pendientes">
-      <div class="woven" aria-hidden="true">
-        <div class="woven-title">Etiqueta ampliada</div>
-        <div class="woven-sub">Chaqueta de uso cotidiano</div>
-        <div class="woven-row"><span>Composición</span><span class="st st-declared">Declarado por proveedor</span></div>
-        <div class="woven-row"><span>Origen de la fibra</span><span class="st st-pending">Pendiente de confirmar</span></div>
-        <div class="woven-row"><span>Teñido y acabado</span><span class="st st-pending">No informado</span></div>
-        <div class="woven-row"><span>Ensayo de abrasión</span><span class="st st-verified">Verificado</span></div>
-        <div class="woven-row"><span>Cuidado</span><span class="st st-estimated">Estimado</span></div>
-      </div>
-      <figcaption>Así termina el recorrido: con lo que sabes y lo que no, a la vista.</figcaption>
-    </figure>
-  </section>
-
   <nav class="stepper" aria-label="Etapas del recorrido">
     <ol id="stepbar">
-      <li><button type="button" class="step-tab" data-step="0"><span class="step-n">1</span><span class="step-l">Tu prenda</span></button></li>
-      <li><button type="button" class="step-tab" data-step="1"><span class="step-n">2</span><span class="step-l">Reconocer</span></button></li>
-      <li><button type="button" class="step-tab" data-step="2"><span class="step-n">3</span><span class="step-l">Explorar</span></button></li>
-      <li><button type="button" class="step-tab" data-step="3"><span class="step-n">4</span><span class="step-l">Contrastar</span></button></li>
-      <li><button type="button" class="step-tab" data-step="4"><span class="step-n">5</span><span class="step-l">Decidir</span></button></li>
+      <li><button type="button" class="step-tab" data-step="0"><span class="step-n">01</span><span class="step-l">Tu prenda</span></button></li>
+      <li><button type="button" class="step-tab" data-step="1"><span class="step-n">02</span><span class="step-l">Reconocer</span></button></li>
+      <li><button type="button" class="step-tab" data-step="2"><span class="step-n">03</span><span class="step-l">Explorar</span></button></li>
+      <li><button type="button" class="step-tab" data-step="3"><span class="step-n">04</span><span class="step-l">Contrastar</span></button></li>
+      <li><button type="button" class="step-tab" data-step="4"><span class="step-n">05</span><span class="step-l">Decidir</span></button></li>
     </ol>
   </nav>
 
@@ -75,7 +156,9 @@
   <!-- 1 · Tu prenda -->
   <section class="panel" data-panel="0" aria-labelledby="h-0">
     <header class="panel-head">
+      <p class="panel-kicker"><span class="panel-n">01</span><span class="pill-tag">Criterios del encargo</span></p>
       <h2 id="h-0" tabindex="-1">Tu prenda y sus condiciones</h2>
+      <p class="step-q">¿Qué necesita la prenda y qué solo me gusta?</p>
       <p class="goal">Describe la prenda que estás diseñando y los límites reales de tu proyecto. Todo lo que viene después se mide contra esto.</p>
     </header>
 
@@ -108,7 +191,7 @@
         <div class="field"><label for="g-budget">Presupuesto</label><input id="g-budget" type="text" placeholder="Ej. hasta $8.000 por metro"></div>
         <div class="field"><label for="g-availability">Disponibilidad</label><input id="g-availability" type="text" placeholder="Ej. proveedores locales, mínimos de compra, plazos"></div>
         <div class="field"><label for="g-brief">Exigencias del proyecto o del encargo</label><input id="g-brief" type="text" placeholder="Ej. usar material reciclado, entrega en 6 semanas"></div>
-        <div class="field"><label for="g-client">¿Quién es el cliente o quién recibirá la etiqueta?</label><input id="g-client" type="text" placeholder="Ej. marca local, docente, usuario final"></div>
+        <div class="field"><label for="g-client">¿Quién es el cliente o quién recibirá la etiqueta?</label><input id="g-client" type="text" placeholder="Ej. marca, tienda, cliente particular, usuario final"></div>
         <div class="field"><label for="g-designer">Tu nombre o el de tu equipo</label><input id="g-designer" type="text" autocomplete="name" placeholder="Aparecerá en la etiqueta ampliada"></div>
       </div>
     </div>
@@ -119,7 +202,9 @@
   <!-- 2 · Reconocer -->
   <section class="panel" data-panel="1" aria-labelledby="h-1">
     <header class="panel-head">
+      <p class="panel-kicker"><span class="panel-n">02</span><span class="pill-tag">Tus sesgos</span></p>
       <h2 id="h-1" tabindex="-1">Reconocer tu primera elección</h2>
+      <p class="step-q">¿Hablaste del material o de lo que crees de él?</p>
       <p class="goal">Antes de conocer más datos, observa cómo decides: qué supusiste, qué priorizaste, qué dejaste fuera y de dónde vienen tus criterios. Aquí no hay respuestas correctas.</p>
     </header>
 
@@ -143,7 +228,7 @@
 
       <div class="field">
         <label for="r-why">¿Por qué elegiste este material?</label>
-        <ul class="prompts"><li>¿Qué fue lo primero que notaste?</li><li>¿De dónde crees que viene ese criterio: clases, experiencias, marcas, lo que se dice del material?</li></ul>
+        <ul class="prompts"><li>¿Qué fue lo primero que notaste?</li><li>¿De dónde crees que viene ese criterio: tu formación, experiencias anteriores, marcas, lo que se dice del material?</li></ul>
         <textarea id="r-why" rows="4"></textarea>
       </div>
       <div class="field">
@@ -169,7 +254,9 @@
   <!-- 3 · Explorar -->
   <section class="panel" data-panel="2" aria-labelledby="h-2">
     <header class="panel-head">
+      <p class="panel-kicker"><span class="panel-n">03</span><span class="pill-tag">Más alternativas</span></p>
       <h2 id="h-2" tabindex="-1">Explorar los materiales</h2>
+      <p class="step-q">¿Por qué este material nunca estuvo en tu lista?</p>
       <p class="goal">Amplía lo que sabes sobre fibras y tejidos: sus propiedades, usos y límites, y qué parte de esa información depende del tejido concreto o del proveedor.</p>
     </header>
 
@@ -204,7 +291,9 @@
   <!-- 4 · Contrastar -->
   <section class="panel" data-panel="3" aria-labelledby="h-3">
     <header class="panel-head">
+      <p class="panel-kicker"><span class="panel-n">04</span><span class="pill-tag">Preguntas al proveedor</span></p>
       <h2 id="h-3" tabindex="-1">Contrastar alternativas</h2>
+      <p class="step-q">¿Quién paga el costo? ¿Qué no sabes y por qué?</p>
       <p class="goal">Ve más allá de las características: examina tensiones, consecuencias y responsabilidades a lo largo de la cadena de la prenda, y separa lo que sabes de lo que solo supones.</p>
     </header>
 
@@ -239,7 +328,9 @@
   <!-- 5 · Decidir -->
   <section class="panel" data-panel="4" aria-labelledby="h-4">
     <header class="panel-head">
+      <p class="panel-kicker"><span class="panel-n">05</span><span class="pill-tag">Etiqueta y QR</span></p>
       <h2 id="h-4" tabindex="-1">Decidir y preparar la etiqueta</h2>
+      <p class="step-q">¿Pondrías tu nombre en todo lo que afirma?</p>
       <p class="goal">Toma una decisión, o reconoce que aún no puedes, y prepara una etiqueta ampliada que le cuente al cliente qué se sabe de la prenda y qué falta confirmar.</p>
     </header>
 
@@ -285,13 +376,13 @@
     <div class="btnrow"><button class="btn" type="button" onclick="back()">Volver</button><button class="btn primary" type="button" onclick="makeLabel()">Generar etiqueta ampliada</button></div>
 
     <div id="labelWrap" class="label-wrap hidden">
-      <article id="labelOut" class="label-out" aria-labelledby="label-title"></article>
+      <article id="labelOut" class="label-out zigzag" aria-labelledby="label-title"></article>
       <div class="label-actions"><button class="btn" type="button" onclick="window.print()">Imprimir o guardar en PDF</button><button class="btn" type="button" onclick="downloadLabel()">Descargar etiqueta (.txt)</button><button class="btn primary qr-dl" type="button" onclick="downloadQR('svg')">Descargar QR para imprimir (.svg)</button><button class="btn qr-dl" type="button" onclick="downloadQR('png')">Descargar QR (.png)</button></div>
     </div>
   </section>
   </main>
 
-  <footer class="footer">REVALORA. Una etiqueta honesta también dice lo que todavía no se sabe.</footer>
+  <footer class="footer"><img src="media/img/revalora-logo.png" alt="" width="28" height="28"><span>REVALORA. Valora lo que sabes, declara lo que falta.</span></footer>
 </div>
 <main id="viewer" class="viewer hidden" aria-live="polite"></main>
 <script src="js/vendor/qrcode.js"></script>

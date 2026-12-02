@@ -136,7 +136,7 @@ function renderComparison(){
   const status=$('compareStatus'),holder=$('compareTable');
   const chosen=state.materials.filter(id=>data[id]);
   if(chosen.length<2){status.textContent='Vuelve a Explorar y añade al menos dos materiales.';holder.classList.add('hidden');holder.innerHTML='';return}
-  status.textContent='Información general de cada fibra. Las cualidades reales de un tejido deben confirmarse con su ficha técnica y sus ensayos.';
+  status.textContent='Información general de cada fibra. Las cualidades reales de un tejido deben confirmarse con su ficha técnica y sus ensayos.'+(chosen.length>3?' Desliza la tabla hacia el lado para ver todos los materiales.':'');
   const rows=[
     ['Tipo de fibra',m=>esc(m.type)],
     ['Cualidades generales',m=>esc(m.properties.join('; '))],
@@ -193,7 +193,7 @@ function removeFiber(i){state.fibers.splice(i,1);save();renderFibers()}
 function fiberTotal(){return state.fibers.reduce((s,f)=>s+(parseFloat(f.pct)||0),0)}
 function updateFiberSum(){
   const t=Math.round(fiberTotal()*10)/10,el=$('fiberSum');if(!el)return;
-  el.textContent=t===100?'Suma informada: 100%.':t>100?`La suma es ${t}%. Revisa los porcentajes.`:`Suma informada: ${t}%. El ${Math.round((100-t)*10)/10}% restante aparecerá como «No informado».`;
+  el.textContent=t===100?'Suma informada: 100%.':t>100?`La suma es ${pct(t)}. Revisa los porcentajes.`:`Suma informada: ${pct(t)}. El ${pct(100-t)} restante aparecerá como «No informado».`;
 }
 
 // ---------- Etiqueta ampliada ----------
@@ -205,6 +205,7 @@ function stOf(text,status){return text?(status in STATUS?status:'pending'):'pend
 const str=x=>typeof x==='string'?x.trim():(x==null?'':String(x).trim());
 function fmtDate(iso){const d=new Date(String(iso)+'T12:00:00');return isNaN(d)?'Fecha no informada':d.toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'})}
 const round1=n=>Math.round(n*10)/10;
+const pct=n=>round1(n).toLocaleString('es-CL',{maximumFractionDigits:1})+'%'; // 33,3% (coma decimal)
 
 // Datos mínimos de la etiqueta, en formato compacto para el QR
 function collectRaw(){
@@ -233,7 +234,7 @@ function modelFromRaw(r){
   const pending=[];
   if(!fibers.length)pending.push('Composición de la prenda');
   fibers.forEach(f=>{if(!f.origin)pending.push(`Origen de la fibra: ${f.fiber.toLowerCase()}`);else if(f.status==='pending')pending.push(`Confirmar el origen de la fibra: ${f.fiber.toLowerCase()}`)});
-  if(fibers.length&&total<100)pending.push(`${round1(100-total)}% de la composición sin informar`);
+  if(fibers.length&&total<100)pending.push(`${pct(100-total)} de la composición sin informar`);
   chain.filter(c=>!['cuidado','fin'].includes(c.id)).forEach(c=>{if(c.status==='pending')pending.push(c.name)});
   if(certs.status==='pending')pending.push('Certificaciones o ensayos');
   if(care.status==='pending')pending.push('Instrucciones de cuidado');
@@ -318,7 +319,7 @@ function qrSVG(qr,{margin=4,caption=''}={}){
 
 function labelHTML(m,{notes=true,code='',qr='',qrMM=0,qrError='',qrWarn='',viewer=false}={}){
   const row=(name,text,status,empty)=>`<div class="lrow"><dt>${esc(name)}</dt><dd><span class="ltext${text?'':' unknown'}">${esc(text||empty)}</span>${badge(status)}</dd></div>`;
-  const comp=m.fibers.length?m.fibers.map(f=>row(`${f.fiber}${f.pct!=null?' '+f.pct+'%':''}`,f.origin?'Origen: '+f.origin:'',f.status,'Origen no informado')).join('')+(m.total<100?row(`${round1(100-m.total)}% restante`,'','pending','No informado'):''):row('Composición','','pending','No informado');
+  const comp=m.fibers.length?m.fibers.map(f=>row(`${f.fiber}${f.pct!=null?' '+pct(f.pct):''}`,f.origin?'Origen: '+f.origin:'',f.status,'Origen no informado')).join('')+(m.total<100?row(`${pct(100-m.total)} restante`,'','pending','No informado'):''):row('Composición','','pending','No informado');
   const prod=m.chain.filter(c=>['fibra','proceso','tejido','tenido','confeccion','transporte'].includes(c.id)).map(c=>row(c.name,c.note,c.status,'No informado')).join('');
   const use=m.chain.find(c=>c.id==='uso');
   const proc=notes&&m.process?`<details class="lnotes"><summary>Cómo se tomó esta decisión (notas del proceso de diseño)</summary>${m.process.map(s=>`<section class="lproc"><h4>${esc(s.title)}</h4><dl>${s.items.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v?esc(v):'<span class="muted">Sin registrar</span>'}</dd></div>`).join('')}</dl></section>`).join('')}</details>`:'';
@@ -326,6 +327,7 @@ function labelHTML(m,{notes=true,code='',qr='',qrMM=0,qrError='',qrWarn='',viewe
     ?`<section class="lverify"><h4>Comprueba esta etiqueta</h4><p>Código de control: <b class="code">${esc(code)}</b></p><p>Compáralo con el código impreso junto al QR en la prenda. Si coinciden, estás viendo la misma etiqueta que preparó quien diseñó la prenda. El código no certifica que los datos sean ciertos: para eso mira el estado de cada dato.</p></section>`
     :`<section class="lqr">${qr?`<div class="qr-box" style="--qr-mm:${qrMM}mm">${qr}</div>`:''}<div class="lqr-text"><h4>Etiqueta en línea</h4>${qrError?`<p class="qr-error">${esc(qrError)}</p>`:`<p>Escanea el código para abrir esta etiqueta ampliada en un teléfono. Imprímelo junto al código de control en la etiqueta colgante o interior de la prenda, de al menos ${(qrMM/10).toLocaleString('es-CL')} cm de lado. Mientras más texto tenga la etiqueta, más denso es el código.</p>`}<p>Código de control: <b class="code">${esc(code)}</b></p>${qrWarn?`<p class="qr-warn">${esc(qrWarn)}</p>`:''}</div></section>`;
   return `<header class="lhead">
+    <div class="lbrand"><img class="llogo" src="media/img/revalora-logo.png" alt="" width="36" height="36"><span>REVALORA</span></div>
     <p class="lkind">Etiqueta ampliada de la prenda${m.demo?' (ejemplo con datos ficticios)':''}</p>
     <h3 id="label-title">${esc(m.name)}</h3>
     <p class="lmeta">${m.designer?'Preparada por '+esc(m.designer)+'. ':''}${m.client?'Para '+esc(m.client)+'. ':''}${esc(m.date)}.</p>
@@ -373,7 +375,7 @@ function labelText(m,{code='',url=''}={}){
   L.push('','Cómo leer esta etiqueta:');
   Object.values(STATUS).forEach(s=>L.push(`  [${s.label}] ${s.help}`));
   L.push('','COMPOSICIÓN');
-  if(m.fibers.length){m.fibers.forEach(f=>L.push(`- ${f.fiber}${f.pct!=null?' '+f.pct+'%':''}. Origen: ${f.origin||'No informado'} [${st(f.status)}]`));if(m.total<100)L.push(`- ${round1(100-m.total)}% restante: No informado`)}
+  if(m.fibers.length){m.fibers.forEach(f=>L.push(`- ${f.fiber}${f.pct!=null?' '+pct(f.pct):''}. Origen: ${f.origin||'No informado'} [${st(f.status)}]`));if(m.total<100)L.push(`- ${pct(100-m.total)} restante: No informado`)}
   else L.push('- No informado');
   L.push('','ORIGEN Y FABRICACIÓN');
   m.chain.filter(c=>!['uso','cuidado','fin'].includes(c.id)).forEach(c=>L.push(`- ${c.name}: ${c.note||'No informado'} [${st(c.status)}]`));
@@ -421,7 +423,7 @@ async function openViewer(payload){
     if(!raw||raw.v!==1)throw new Error('version');
     const m=modelFromRaw(raw);
     document.title='Etiqueta ampliada: '+m.name;
-    host.innerHTML=`<article class="label-out" aria-labelledby="label-title">${labelHTML(m,{notes:false,code:controlCode(json),viewer:true})}</article>
+    host.innerHTML=`<article class="label-out zigzag" aria-labelledby="label-title">${labelHTML(m,{notes:false,code:controlCode(json),viewer:true})}</article>
       <p class="viewer-foot">Etiqueta preparada con <a href="${esc(home)}">REVALORA</a>, una metodología para decidir materiales de prendas con información.</p>`;
   }catch(e){
     host.innerHTML=`<div class="viewer-error"><h1>No se pudo abrir esta etiqueta</h1><p>${e.message==='old'?'Tu navegador no puede leer el código. Actualízalo o ábrelo en otro navegador.':'El enlace está incompleto o dañado. Vuelve a escanear el QR de la prenda.'}</p><p><a href="${esc(home)}">Ir a REVALORA</a></p></div>`;

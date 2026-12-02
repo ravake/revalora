@@ -2,7 +2,7 @@
 
 **Elige el material de tu prenda sabiendo qué puedes afirmar sobre ella.**
 
-REVALORA es una metodología interactiva para estudiantes de diseño de indumentaria y diseño textil que están eligiendo materiales para una prenda concreta, en un proyecto académico o de diseño. Ayuda a decidir con información y a contarle al cliente, con honestidad, lo que se sabe y lo que todavía no se sabe de los materiales y del origen de la prenda.
+REVALORA es una metodología interactiva para diseñadores de indumentaria y textil que están eligiendo materiales para una prenda concreta, ya sea para un encargo, una colección o un proyecto propio. Ayuda a decidir con información y a contarle al cliente, con honestidad, lo que se sabe y lo que todavía no se sabe de los materiales y del origen de la prenda.
 
 **Úsala en línea:** https://ravake.github.io/revalora/
 
@@ -70,7 +70,8 @@ css/styles.css             Estilos
 js/data.js                 Materiales, glosario, cadena de la prenda, ejemplo y estados
 js/app.js                  Navegación, guardado, etiqueta ampliada, QR y vista pública
 js/vendor/qrcode.js        Generador de QR (qrcode-generator, MIT)
-favicon.svg                Ícono
+media/img/revalora-logo.png  Logo e ícono
+media/fonts/               Tipografía Archivo (woff2) y su licencia
 ```
 
 Tecnología: HTML, CSS y JavaScript sin frameworks ni dependencias de compilación.
@@ -82,4 +83,4 @@ La información sobre fibras es general y orientativa. Las propiedades reales de
 ## Créditos
 
 - Generador de QR: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase, con licencia MIT (ver `js/vendor/LICENSE-qrcode-generator.txt`). «QR Code» es una marca registrada de DENSO WAVE INCORPORATED.
-- Tipografía: [Archivo](https://fonts.google.com/specimen/Archivo), de Omnibus-Type, con licencia SIL Open Font License, servida por Google Fonts.
+- Tipografía: [Archivo](https://fonts.google.com/specimen/Archivo), de Omnibus-Type, con licencia SIL Open Font License (ver `media/fonts/OFL.txt`). Los archivos de la fuente se incluyen en el repositorio, así que la página no depende de servicios externos.

@@ -273,15 +273,25 @@ const b64u={
   dec(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t);return Uint8Array.from(s,c=>c.charCodeAt(0))}
 };
 async function pipeBytes(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
+// Base32 en mayúsculas (RFC 4648, sin relleno): el QR lo guarda en modo
+// alfanumérico, que ocupa ~17 % menos que base64 en modo byte.
+const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const b32={
+  enc(bytes){let out='',bits=0,val=0;for(const b of bytes){val=(val<<8)|b;bits+=8;while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5}}if(bits>0)out+=B32[(val<<(5-bits))&31];return out},
+  dec(t){const out=[];let bits=0,val=0;for(const ch of t){const i=B32.indexOf(ch);if(i<0)throw new Error('base32');val=(val<<5)|i;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8}}return Uint8Array.from(out)}
+};
+// Formatos: 'b' = comprimido + base32 (actual) · 'z' = comprimido + base64 · 'j' = sin comprimir.
+// Los dos últimos se siguen leyendo para que los QR ya impresos funcionen.
 async function encodePayload(json){
   const bytes=new TextEncoder().encode(json);
-  if('CompressionStream' in window){try{return 'z'+b64u.enc(await pipeBytes(bytes,new CompressionStream('deflate-raw')))}catch(e){/* sin compresión */}}
+  if('CompressionStream' in window){try{return 'b'+b32.enc(await pipeBytes(bytes,new CompressionStream('deflate-raw')))}catch(e){/* sin compresión */}}
   return 'j'+b64u.enc(bytes);
 }
 async function decodePayload(p){
-  const bytes=b64u.dec(p.slice(1));
-  if(p[0]==='z')return new TextDecoder().decode(await pipeBytes(bytes,new DecompressionStream('deflate-raw')));
-  if(p[0]==='j')return new TextDecoder().decode(bytes);
+  const kind=p[0],body=p.slice(1);
+  if(kind==='b')return new TextDecoder().decode(await pipeBytes(b32.dec(body),new DecompressionStream('deflate-raw')));
+  if(kind==='z')return new TextDecoder().decode(await pipeBytes(b64u.dec(body),new DecompressionStream('deflate-raw')));
+  if(kind==='j')return new TextDecoder().decode(b64u.dec(body));
   throw new Error('formato desconocido');
 }
 
@@ -300,8 +310,13 @@ function isReachable(u){return /^https?:\/\//i.test(u)&&!/^https?:\/\/(localhost
 function makeQR(text){
   if(typeof qrcode!=='function')throw new Error('Falta la biblioteca del QR (js/vendor/qrcode.js).');
   qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
-  let q;
-  for(const level of ['M','L']){try{q=qrcode(0,level);q.addData(text,'Byte');q.make();break}catch(e){q=null}}
+  // La dirección va en modo byte y los datos en base32, en modo alfanumérico (más compacto)
+  const m=text.match(/^(.*#e=b)([A-Z2-7]+)$/);
+  const build=level=>{try{const q=qrcode(0,level);if(m){q.addData(m[1],'Byte');q.addData(m[2],'Alphanumeric')}else q.addData(text,'Byte');q.make();return q}catch(e){return null}};
+  // Corrección M (resiste más daño); L solo si achica el código en 2 versiones o más
+  const qM=build('M'),qL=build('L');
+  let q=qM||qL;
+  if(qM&&qL&&qM.getModuleCount()-qL.getModuleCount()>=8)q=qL;
   if(!q)throw new Error('La etiqueta tiene demasiado texto para caber en un QR. Acorta las notas de la cadena o los campos más largos.');
   const n=q.getModuleCount(),cells=[];
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))cells.push([c,r]);

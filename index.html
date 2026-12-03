@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://ravake.github.io/revalora/media/img/revalora-logo.png">
 <meta property="og:locale" content="es_CL">
 <link rel="preload" href="media/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=2026120103">
+<link rel="stylesheet" href="css/styles.css?v=2026120301">
 </head>
 <body>
 <a class="skip" href="#recorrido">Ir al recorrido</a>
@@ -186,6 +186,16 @@
     </div>
 
     <div class="block">
+      <h3>¿Quiénes podrían verse involucrados o afectados?</h3>
+      <p class="hint">Marca los actores y entornos que tu elección de material podría involucrar. Los retomarás en Contrastar para pensar cómo los afecta cada alternativa.</p>
+      <fieldset class="field">
+        <legend class="sr">Actores y entornos involucrados</legend>
+        <div class="checks actor-checks" id="actorChecks"></div>
+      </fieldset>
+      <div class="field"><label for="act-other">Otros actores o entornos</label><input id="act-other" type="text" placeholder="Ej. tienda que vende la prenda, servicio de reparación, gestor de residuos"></div>
+    </div>
+
+    <div class="block">
       <h3>Restricciones del proyecto</h3>
       <div class="grid2">
         <div class="field"><label for="g-budget">Presupuesto</label><input id="g-budget" type="text" placeholder="Ej. hasta $8.000 por metro"></div>
@@ -246,6 +256,20 @@
         <ul class="prompts"><li>Una duda bien formulada es un buen punto de partida para la etapa siguiente.</li></ul>
         <textarea id="r-doubt" rows="3"></textarea>
       </div>
+
+      <section class="assoc" aria-labelledby="assoc-title">
+        <h3 id="assoc-title">¿Qué ideas solemos asociar a los materiales?</h3>
+        <p class="hint">Son asociaciones frecuentes, no una conclusión sobre tu elección. Compáralas con lo que escribiste.</p>
+        <ul class="assoc-list">
+          <li class="assoc-card"><p class="assoc-eq"><span>Natural</span><span class="assoc-sign" aria-hidden="true">=</span><span class="sr">igual a</span><span>sustentable</span></p><span class="assoc-tag">No necesariamente</span><p>Que una fibra sea natural no significa necesariamente que tenga un menor impacto ambiental.</p></li>
+          <li class="assoc-card"><p class="assoc-eq"><span>Más caro</span><span class="assoc-sign" aria-hidden="true">=</span><span class="sr">igual a</span><span>mejor calidad</span></p><span class="assoc-tag">No necesariamente</span><p>El precio no garantiza una mayor resistencia o durabilidad.</p></li>
+          <li class="assoc-card"><p class="assoc-eq"><span>Marca reconocida</span><span class="assoc-sign" aria-hidden="true">=</span><span class="sr">igual a</span><span>mayor confianza</span></p><span class="assoc-tag">No necesariamente</span><p>El reconocimiento comercial no asegura que conozcamos el origen o las condiciones de producción.</p></li>
+        </ul>
+        <div class="field">
+          <label for="r-assoc">¿Reconoces alguna de estas ideas, u otra parecida, en lo que escribiste?</label>
+          <textarea id="r-assoc" rows="3"></textarea>
+        </div>
+      </section>
     </div>
 
     <div class="btnrow"><button class="btn" type="button" onclick="back()">Volver</button><div class="btn-end"><p class="nav-msg" role="status"></p><button class="btn primary" type="button" onclick="next()">Continuar a Explorar</button></div></div>
@@ -304,6 +328,21 @@
     </div>
 
     <div class="block">
+      <h3>Actores e impactos</h3>
+      <p>Retoma los actores que identificaste en Tu prenda y mira qué antecedentes existen sobre cómo cada material podría involucrarlos. Son antecedentes generales de la fibra, no de tu proveedor: confírmalos antes de afirmarlos.</p>
+      <dl class="legend impact-legend" id="impactLegend"></dl>
+      <div id="impactTable" class="table-wrap impact-wrap" tabindex="0" role="region" aria-label="Actores e impactos por material"></div>
+      <div id="actorQuestions" class="actor-questions"></div>
+    </div>
+
+    <div class="block">
+      <h3>Tensiones al comparar</h3>
+      <p class="hint">Al elegir entre alternativas suelen aparecer criterios que tiran en direcciones distintas. No tienen una respuesta correcta: marca las que aparecen en tu decisión.</p>
+      <ul class="tension-list" id="tensionList"></ul>
+      <div class="field"><label for="q-tension">¿Cómo vas a considerar estas tensiones antes de decidir?</label><textarea id="q-tension" rows="3"></textarea></div>
+    </div>
+
+    <div class="block">
       <h3>La cadena de tu prenda</h3>
       <p>Elige la opción que estás considerando con más fuerza y anota qué se sabe de cada etapa. Indica además de qué tipo es cada dato; eso pasará tal cual a la etiqueta ampliada.</p>
       <div class="field"><label for="c-material">Material o tejido que estás examinando</label><input id="c-material" type="text" placeholder="Ej. sarga 60% algodón, 40% poliéster reciclado, proveedor X"></div>
@@ -342,6 +381,13 @@
     <div class="block">
       <div class="field"><label for="d-material">¿Con qué material o mezcla avanzas?</label><input id="d-material" type="text" placeholder="Si aún no puedes decidir, escríbelo y explica por qué"></div>
       <div class="field"><label for="d-why">¿Qué cambió, o qué se mantuvo, respecto de tu primera elección, y por qué?</label><textarea id="d-why" rows="4"></textarea></div>
+      <label class="check check-wide"><input type="checkbox" id="d-insufficient"> Reconozco que aún no tengo información suficiente para cerrar la decisión. La etiqueta lo dirá.</label>
+    </div>
+
+    <div class="block">
+      <h3>Cómo se lee la información de la etiqueta</h3>
+      <dl class="legend status-guide" id="statusGuide"></dl>
+      <p class="absence-note" id="absenceNote"></p>
     </div>
 
     <div class="block">
@@ -385,8 +431,8 @@
   <footer class="footer"><img src="media/img/revalora-logo.png" alt="" width="28" height="28"><span>REVALORA. Valora lo que sabes, declara lo que falta.</span></footer>
 </div>
 <main id="viewer" class="viewer hidden" aria-live="polite"></main>
-<script src="js/vendor/qrcode.js?v=2026120103"></script>
-<script src="js/data.js?v=2026120103"></script>
-<script src="js/app.js?v=2026120103"></script>
+<script src="js/vendor/qrcode.js?v=2026120301"></script>
+<script src="js/data.js?v=2026120301"></script>
+<script src="js/app.js?v=2026120301"></script>
 </body>
 </html>

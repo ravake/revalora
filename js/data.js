@@ -26,6 +26,79 @@ const data={
  lyocell:{name:"Lyocell",type:"Fibra celulósica regenerada",swatch:"lyocell",composition:"Celulosa de pulpa de madera disuelta y regenerada mediante un proceso industrial.",properties:["Suave y con buena caída","Absorbe humedad","Puede fibrilar","Requiere cuidados específicos"],use:"Camisas, vestidos, pantalones fluidos y denim liviano.",varies:"El tacto y la caída cambian mucho con el gramaje y el acabado; la fibrilación depende del tratamiento y del lavado.",ask:["Fabricante de la fibra y origen de la madera","Recuperación de solventes que declare el fabricante","Acabados aplicados","Instrucciones de cuidado probadas"],terms:["absorcion","fibrilacion"]}
 };
 
+// Ciclo de vida de cada material (etapa Explorar). Solo se muestra lo que existe:
+// si un material no tiene un campo, la ficha no lo inventa.
+const lifecycle={
+ linen:{origin:"Se cultiva la planta de lino; las fibras del tallo se separan por enriado (con agua o rocío), se agraman, se peinan y se hilan.",durability:"Muy resistente a la tracción, pero puede quebrarse en pliegues marcados de forma repetida.",care:"Según el acabado admite lavado a máquina; tiende a arrugarse y puede encoger si no fue prelavado.",repair:"Los tejidos planos de lino se zurcen y remiendan con facilidad.",end:"Biodegradable si no tiene acabados ni mezclas sintéticas; la mezcla con otras fibras dificulta reciclarlo."},
+ cotton:{origin:"Se cultiva en zonas cálidas; tras la cosecha se desmota (se separa la fibra de la semilla), se carda o peina y se hila. Puede provenir de cultivo convencional u orgánico certificado.",durability:"Resistencia moderada; mayor en fibras largas y en tejidos densos como la sarga o el denim.",care:"Lavable a máquina; puede encoger y desteñir según el teñido y el acabado.",repair:"Fácil de zurcir, remendar y volver a teñir.",end:"Biodegradable si es 100 % algodón sin acabados sintéticos; se puede reciclar mecánicamente, aunque la fibra queda más corta."},
+ recycledCotton:{origin:"Se obtiene triturando residuos textiles (recortes de confección o prendas usadas) hasta recuperar la fibra, que luego se vuelve a hilar.",durability:"Suele ser menos resistente que el algodón virgen porque la fibra queda más corta; por eso se mezcla con otras fibras.",care:"Similar al algodón; seguir las indicaciones del proveedor según la mezcla.",end:"Si está mezclado con poliéster, separar las fibras para reciclarlo de nuevo es difícil."},
+ polyester:{origin:"Se produce a partir de derivados del petróleo que se polimerizan, se funden y se extruyen como filamentos.",durability:"Alta resistencia a la abrasión y al desgaste; mantiene su forma.",care:"Lavado a baja temperatura; seca rápido; sensible al calor de la plancha.",repair:"Se puede remendar; en tejidos técnicos funcionan bien los parches termoadhesivos.",end:"No es biodegradable. Se puede reciclar, aunque las mezclas con otras fibras lo dificultan."},
+ rpoly:{origin:"Se obtiene fundiendo o despolimerizando PET de botellas o de residuos textiles, y volviendo a extruirlo como filamento.",durability:"Similar al poliéster virgen, según el proceso de reciclaje.",care:"Igual que el poliéster: lavado a baja temperatura y poco calor al planchar.",end:"No es biodegradable; el reciclaje de textil a textil todavía es limitado."},
+ lyocell:{origin:"Se disuelve pulpa de madera en un solvente (óxido de amina) y se regenera como fibra. Según los fabricantes, el solvente se recupera en gran parte en un circuito cerrado.",durability:"Buena resistencia, también en húmedo; puede fibrilar con el roce.",care:"Lavado suave a baja temperatura para evitar la fibrilación.",end:"Fibra celulósica biodegradable si no tiene acabados ni mezclas sintéticas."}
+};
+
+// Actores y entornos que pueden verse involucrados o afectados (Tu prenda y Contrastar)
+const actors=[
+ {id:"cliente",name:"Cliente o usuario final",aspects:"Comodidad, durabilidad, cuidados y lo que se le informa sobre la prenda."},
+ {id:"proveedores",name:"Proveedores y fabricantes",aspects:"Procesos de producción y condiciones de fabricación."},
+ {id:"trabajadores",name:"Trabajadores de la cadena productiva",aspects:"Condiciones laborales y exposición a sustancias durante los procesos productivos."},
+ {id:"comunidades",name:"Comunidades cercanas a la producción",aspects:"Efectos de las actividades productivas en su entorno."},
+ {id:"entorno",name:"Entorno y recursos naturales",aspects:"Consumo de agua, uso de suelo y recursos naturales."}
+];
+
+// Niveles de antecedentes para los impactos (Contrastar). Nunca se presentan como hechos sin respaldo.
+const IMPACT={
+ backed:{label:"Respaldado",help:"Hay antecedentes generales documentados para este tipo de fibra. Igual debes confirmarlo para tu proveedor."},
+ possible:{label:"Posible",help:"Podría ocurrir, pero no está confirmado para este material específico."},
+ none:{label:"Sin información",help:"No hay antecedentes suficientes para evaluarlo. No significa que no exista."}
+};
+
+// Antecedentes generales por material y actor. Lo que no aparece se muestra como "Sin información".
+const impacts={
+ linen:{
+  cliente:[["backed","Fresco y absorbente; se arruga con facilidad."]],
+  entorno:[["possible","Puede requerir menos riego y agroquímicos que el algodón, según la zona y el manejo del cultivo."],["possible","El enriado en agua puede contaminar cursos de agua si no se trata."]]
+ },
+ cotton:{
+  cliente:[["backed","Suave y absorbente; puede encoger y desteñir."]],
+  trabajadores:[["backed","Exposición a pesticidas en el cultivo convencional."],["backed","Se han documentado casos de trabajo forzoso en la cosecha en algunas regiones productoras."]],
+  proveedores:[["possible","El teñido y los acabados usan químicos que requieren tratamiento de aguas."]],
+  comunidades:[["possible","El riego intensivo puede competir con el uso local del agua."]],
+  entorno:[["backed","Alto consumo de agua cuando se cultiva con riego."],["backed","Uso de pesticidas y fertilizantes en el cultivo convencional."]]
+ },
+ recycledCotton:{
+  trabajadores:[["possible","La clasificación de residuos textiles suele ser manual y poco visible."]],
+  entorno:[["backed","Reutiliza residuos textiles y evita cultivar fibra nueva."],["backed","Suele mezclarse con fibra virgen o sintética, lo que dificulta reciclarlo otra vez."]]
+ },
+ polyester:{
+  cliente:[["backed","Seca rápido y resiste el uso; puede acumular olor y carga estática."]],
+  trabajadores:[["possible","Exposición a sustancias en la polimerización y el teñido."]],
+  comunidades:[["possible","Emisiones de plantas petroquímicas y de teñido en su entorno."]],
+  entorno:[["backed","Proviene de recursos fósiles."],["backed","Libera microfibras plásticas al lavarse."]]
+ },
+ rpoly:{
+  cliente:[["backed","Desempeño similar al poliéster virgen."]],
+  proveedores:[["possible","El porcentaje reciclado depende de lo que el proveedor pueda documentar."]],
+  trabajadores:[["possible","La recolección y clasificación de botellas suele ser informal."]],
+  entorno:[["backed","Reutiliza PET y reduce el uso de materia prima fósil nueva."],["backed","Sigue liberando microfibras plásticas al lavarse."]]
+ },
+ lyocell:{
+  cliente:[["backed","Suave y con buena caída; requiere cuidados para evitar la fibrilación."]],
+  trabajadores:[["possible","Manejo de solventes químicos en la planta."]],
+  comunidades:[["possible","Si la madera no tiene origen certificado, puede afectar bosques y comunidades locales."]],
+  entorno:[["backed","Usa madera como materia prima: su impacto depende del manejo forestal."],["possible","Recuperación del solvente en circuito cerrado, según el fabricante; confirmar con certificación."]]
+ }
+};
+
+// Tensiones frecuentes al comparar alternativas (Contrastar). No tienen respuesta correcta.
+const tensions=[
+ {id:"precio",a:"Precio",b:"Trazabilidad",q:"¿Pagarías más por saber de dónde viene, o aceptarías no saberlo para ajustarte al presupuesto?"},
+ {id:"disponibilidad",a:"Disponibilidad",b:"Conocimiento del origen",q:"¿El material que puedes conseguir ahora es el mismo del que conoces su origen?"},
+ {id:"durabilidad",a:"Durabilidad",b:"Impacto ambiental",q:"¿Una fibra que dura más pero no se degrada compensa a una que se degrada pero dura menos?"},
+ {id:"exclusividad",a:"Exclusividad",b:"Accesibilidad",q:"¿Para quién queda disponible la prenda según el material que elijas?"},
+ {id:"preferencias",a:"Preferencias del usuario",b:"Posibles consecuencias",q:"¿Lo que el cliente quiere sentir o ver coincide con lo que la elección puede provocar en otros?"}
+];
+
 // Etapas de la cadena de una prenda (etapa Contrastar y etiqueta ampliada)
 const chainStages=[
  {id:"fibra",name:"Origen de la fibra",ask:"Dónde se cultivó, extrajo o recuperó la materia prima."},
@@ -45,6 +118,7 @@ const DEMO={
  initial:"A",
  materials:["cotton","rpoly","polyester"],
  openMaterial:"rpoly",
+ tensions:["precio","durabilidad","disponibilidad"],
  fibers:[
   {fiber:"Poliéster reciclado",pct:"65",origin:"PET de botellas, según el proveedor",status:"declared"},
   {fiber:"Algodón",pct:"35",origin:"",status:"pending"}
@@ -60,10 +134,13 @@ const DEMO={
   "g-brief":"Encargo de la marca: usar al menos un material reciclado y justificar la elección",
   "g-client":"Marca local de ropa urbana (cliente ficticio)",
   "g-designer":"Ejemplo REVALORA",
+  "act-cliente":true,"act-proveedores":true,"act-trabajadores":true,"act-entorno":true,
+  "act-other":"Servicio de reparación de la marca",
   "r-why":"Elegí el material A porque se veía más noble y pensé que una fibra natural sería más cómoda. Creo que ese criterio viene de lo que escuché durante mi formación y en tiendas: que lo natural es de mejor calidad.",
   "r-info":"Solo tuve en cuenta el precio y la palabra «natural». Di por hecho que más caro significaba más durable y que lo natural contamina menos, pero no tenía ningún dato del tejido ni del proveedor.",
   "r-left":"No pensé en que la chaqueta se usará en bicicleta, con lluvia y con el roce de la mochila en los hombros. Tampoco pensé en quién cultivó o tiñó la fibra, ni en qué pasará con la chaqueta cuando se rompa.",
   "r-doubt":"¿Una fibra natural resiste el roce y la humedad de un uso diario en bicicleta?",
+  "r-assoc":"Sí: asumí que natural era sinónimo de sustentable y que el precio más alto indicaba más calidad. No tenía datos para ninguna de las dos cosas.",
   "e-learn":"Entendí que «natural» o «reciclado» describe la fibra, pero la resistencia al roce y la transpirabilidad dependen sobre todo del tejido y del acabado. Mi primera elección la hice con información que no hablaba de la prenda.",
   "c-material":"Sarga 65% poliéster reciclado y 35% algodón, con acabado repelente al agua (Textil Ejemplo, proveedor ficticio)",
   "chain-fibra-note":"Poliéster reciclado de botellas PET, según el proveedor; origen del algodón desconocido","chain-fibra-status":"declared",
@@ -75,6 +152,12 @@ const DEMO={
   "chain-uso-note":"Prototipo usado 2 semanas en bicicleta, sin desgaste visible en los hombros","chain-uso-status":"estimated",
   "chain-cuidado-note":"Lavar a 30 °C, sin suavizante, secar a la sombra","chain-cuidado-status":"estimated",
   "chain-fin-note":"Reparable con parches; la mezcla de fibras dificulta su reciclaje","chain-fin-status":"estimated",
+  "q-act-cliente":"Recibe una chaqueta más resistente al roce y la lluvia, pero debe saber que libera microfibras al lavarse y cómo cuidarla.",
+  "q-act-proveedores":"Dependo de lo que el proveedor pueda documentar sobre el porcentaje reciclado y el acabado; si no lo documenta, no puedo afirmarlo.",
+  "q-act-trabajadores":"No sé quién recolectó el PET ni en qué condiciones se tiñó la tela. Es un vacío que debo preguntar.",
+  "q-act-entorno":"Reduzco el uso de poliéster nuevo, pero sigo usando una fibra que no se degrada y que libera microplásticos.",
+  "q-act-otro":"Una chaqueta reparable alarga su vida; debo acordar con la marca si ofrecerá parches o arreglos.",
+  "q-tension":"Acepto pagar un poco más por un proveedor que documente el reciclado, y dejo explícito en la etiqueta lo que todavía no sé del algodón.",
   "q-priority":"Priorizo la resistencia al roce y a la humedad. Beneficia a quien usará la chaqueta y al cliente, que necesita una prenda durable; deja en segundo plano el costo y lo que pase al final de su vida.",
   "q-left":"El teñido y el acabado repelente: no sé qué químicos usa ni dónde se aplican. Tampoco sé cuántas microfibras libera al lavarse.",
   "q-origin":"Si supiera que el algodón viene de un cultivo con mucho riego o con malas condiciones laborales, buscaría otra mezcla o un algodón con origen declarado.",
@@ -93,8 +176,10 @@ const DEMO={
 
 // Estados de la información
 const STATUS={
- verified:{label:"Verificado",help:"Lo comprobaste con un documento, ensayo o certificado vigente que corresponde a este tejido."},
- declared:{label:"Declarado por proveedor",help:"Lo afirma el proveedor u otra fuente, pero no has podido comprobarlo."},
- estimated:{label:"Estimado",help:"Es una aproximación tuya o un dato típico de la fibra, no de este tejido."},
- pending:{label:"No disponible / pendiente",help:"Todavía no lo sabes."}
+ verified:{label:"Comprobada",help:"Respaldada por documentos, ensayos u otra evidencia que corresponde a este tejido."},
+ declared:{label:"Declarada",help:"Entregada por el proveedor u otro actor, pero sin verificación independiente."},
+ estimated:{label:"Estimada",help:"Una aproximación tuya o un dato típico de la fibra, no de este tejido."},
+ pending:{label:"No informada / Pendiente de confirmar",help:"No está disponible o todavía necesita verificarse."}
 };
+// Aclaración que acompaña a la etiqueta en todas sus versiones
+const ABSENCE_NOTE="Que un dato figure como no informado no significa que el material no cumpla esa característica: significa que no hay antecedentes suficientes para afirmarlo.";

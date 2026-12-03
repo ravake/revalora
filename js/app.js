@@ -4,7 +4,7 @@
 const STORE_KEY='revalora-etiqueta-v1';
 const LAST_STEP=4;
 
-const state={step:0,reached:0,initial:'',materials:[],openMaterial:'',fibers:[{fiber:'',pct:'',origin:'',status:'pending'}],fields:{}};
+const state={step:0,reached:0,initial:'',materials:[],openMaterial:'',tensions:[],fibers:[{fiber:'',pct:'',origin:'',status:'pending'}],fields:{}};
 
 // ---------- Utilidades ----------
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -65,7 +65,7 @@ function render(focus){
     if(i===state.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   });
   if(state.step===2){renderExploreBridge();renderLibrary();}
-  if(state.step===3)renderComparison();
+  if(state.step===3){renderComparison();renderImpacts();renderTensions();}
   if(state.step===4)renderRecap();
   if(focus){
     const h=$('h-'+state.step);
@@ -120,9 +120,17 @@ function renderFicha(id){
     <section class="layer l-fabric"><h5>Lo que depende del tejido o del proveedor</h5><p>${esc(m.varies)}</p></section>
     <section class="layer l-ask"><h5>Qué confirmar antes de afirmarlo</h5><ul>${m.ask.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></section>
   </div>
+  ${lifecycleHTML(id)}
   ${terms?`<div class="terms"><h5>Para entender esta ficha</h5>${terms}</div>`:''}
   <p class="hint">Esta ficha es una introducción general. No es una certificación ni una evaluación ambiental comparativa.</p>`;
   el.classList.remove('hidden');
+}
+// Origen, durabilidad, cuidados, reparación y fin de vida: solo los campos que existen
+const LIFECYCLE_FIELDS=[['origin','Origen y procesos de producción'],['durability','Durabilidad y resistencia'],['care','Cuidados y mantención'],['repair','Posibilidades de reparación'],['end','Fin de vida']];
+function lifecycleHTML(id){
+  const lc=lifecycle[id]||{};
+  const rows=LIFECYCLE_FIELDS.filter(([k])=>lc[k]).map(([k,label])=>`<div><dt>${esc(label)}</dt><dd>${esc(lc[k])}</dd></div>`).join('');
+  return rows?`<section class="lifecycle"><h5>Más allá de sus propiedades</h5><dl>${rows}</dl><p class="hint">Antecedentes generales de la fibra. Solo se muestran los aspectos sobre los que hay información.</p></section>`:'';
 }
 function toggleMaterial(id){
   if(state.materials.includes(id))state.materials=state.materials.filter(x=>x!==id);else state.materials.push(id);
@@ -147,7 +155,47 @@ function renderComparison(){
     rows.map(r=>`<tr><th scope="row">${esc(r[0])}</th>`+chosen.map(id=>`<td>${r[1](data[id])}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
   holder.classList.remove('hidden');
 }
+// Actores marcados en Tu prenda (más el que la persona haya escrito)
+function selectedActors(){
+  const list=actors.filter(a=>$('act-'+a.id)?.checked);
+  const other=val('act-other');
+  if(other)list.push({id:'otro',name:other,aspects:'Actor o entorno que agregaste tú.',custom:true});
+  return list;
+}
+const impactBadge=k=>`<span class="st imp-${k}">${esc(IMPACT[k].label)}</span>`;
+function renderImpacts(){
+  const chosen=state.materials.filter(id=>data[id]);
+  const holder=$('impactTable');
+  if(chosen.length<2){holder.innerHTML='<p class="hint pad">Añade al menos dos materiales en Explorar para ver sus actores e impactos.</p>';$('actorQuestions').innerHTML='';return}
+  const marked=selectedActors(),markedIds=marked.map(a=>a.id);
+  // Primero los actores que la persona identificó; luego el resto, para no ocultarlos
+  const rows=[...marked,...actors.filter(a=>!markedIds.includes(a.id))];
+  holder.innerHTML='<table class="impact-table"><thead><tr><th scope="col">Actor</th>'+chosen.map(id=>`<th scope="col">${esc(data[id].name)}</th>`).join('')+'</tr></thead><tbody>'+
+    rows.map(a=>`<tr class="${markedIds.includes(a.id)?'is-marked':''}"><th scope="row"><span class="actor-name">${esc(a.name)}</span>${markedIds.includes(a.id)?'<span class="actor-flag">Lo identificaste al inicio</span>':''}<span class="actor-aspects">${esc(a.aspects)}</span></th>`+
+      chosen.map(id=>{const items=a.custom?[]:((impacts[id]||{})[a.id]||[]);
+        return `<td>${items.length?'<ul class="impact-items">'+items.map(([lvl,txt])=>`<li>${impactBadge(lvl)}<span>${esc(txt)}</span></li>`).join('')+'</ul>':`<p class="impact-none">${impactBadge('none')}</p>`}</td>`}).join('')+'</tr>').join('')+
+    '</tbody></table>';
+  // Una pregunta abierta por cada actor identificado
+  const qs=$('actorQuestions');
+  qs.innerHTML=marked.length
+    ?'<h4>¿Cómo podría tu decisión involucrar a cada actor que identificaste?</h4>'+marked.map(a=>`<div class="field"><label for="q-act-${a.id}">${esc(a.name)}</label><textarea id="q-act-${a.id}" rows="2">${esc(state.fields['q-act-'+a.id]||'')}</textarea></div>`).join('')
+    :`<p class="hint">En Tu prenda no marcaste actores. <button type="button" class="link-btn" onclick="go(0)">Vuelve a Tu prenda</button> para identificarlos.</p>`;
+}
+function renderTensions(){
+  $('tensionList').innerHTML=tensions.map(t=>{const on=state.tensions.includes(t.id);
+    return `<li class="tension-card${on?' on':''}"><p class="tension-pair"><span>${esc(t.a)}</span><span class="tension-sign" aria-hidden="true">↔</span><span class="sr">frente a</span><span>${esc(t.b)}</span></p><p>${esc(t.q)}</p><button type="button" class="btn small-btn tension-btn" aria-pressed="${on}" onclick="toggleTension('${t.id}')">${on?'Aparece en mi decisión':'Marcar si aparece en mi decisión'}</button></li>`}).join('');
+}
+function toggleTension(id){
+  state.tensions=state.tensions.includes(id)?state.tensions.filter(x=>x!==id):[...state.tensions,id];
+  save();renderTensions();
+  const b=document.querySelector(`.tension-btn[onclick="toggleTension('${id}')"]`);if(b)b.focus();
+}
 function buildChain(){
+  // Contenido fijo generado desde data.js
+  $('actorChecks').innerHTML=actors.map(a=>`<label class="check actor-check"><input type="checkbox" id="act-${a.id}" value="${esc(a.name)}"><span><b>${esc(a.name)}</b><span class="actor-aspects">${esc(a.aspects)}</span></span></label>`).join('');
+  $('impactLegend').innerHTML=Object.keys(IMPACT).map(k=>`<div><dt>${impactBadge(k)}</dt><dd>${esc(IMPACT[k].help)}</dd></div>`).join('');
+  $('statusGuide').innerHTML=Object.entries(STATUS).map(([k,s])=>`<div><dt>${badge(k)}</dt><dd>${esc(s.help)}</dd></div>`).join('');
+  $('absenceNote').textContent=ABSENCE_NOTE;
   $('statusLegend').innerHTML=Object.entries(STATUS).map(([k,s])=>`<div><dt>${badge(k)}</dt><dd>${esc(s.help)}</dd></div>`).join('');
   $('chainRows').innerHTML=chainStages.map(s=>`<div class="chain-row">
     <div class="chain-name"><span id="cn-${s.id}">${esc(s.name)}</span><span class="hint">${esc(s.ask)}</span></div>
@@ -217,7 +265,10 @@ function collectRaw(){
     f:state.fibers.filter(f=>str(f.fiber)||f.pct).map(f=>[str(f.fiber),parseFloat(f.pct)||null,str(f.origin),S2C[f.status]||'p']),
     ch:chainStages.map(s=>pair(`chain-${s.id}-note`,`chain-${s.id}-status`)),
     s:val('l-supplier'),ce:pair('l-certs','l-certs-status'),ca:pair('l-care','l-care-status'),en:pair('l-end','l-end-status'),
-    p:val('l-pending')
+    p:val('l-pending'),
+    // Material elegido y si la persona reconoce que aún le falta información (campos opcionales:
+    // las etiquetas antiguas sin ellos se siguen leyendo igual)
+    m:val('d-material'),u:$('d-insufficient')?.checked?1:0
   };
 }
 // Reconstruye la etiqueta completa a partir de los datos compactos.
@@ -243,16 +294,24 @@ function modelFromRaw(r){
   if(!supplier)pending.push('Proveedor o fuente de la información');
   str(r.p).split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(x=>pending.push(x));
   return {name:str(r.n)||'Prenda sin nombre',designer:str(r.d),client:str(r.c),date:fmtDate(r.t),demo:!!r.x,
+    material:str(r.m),undecided:r.u===1,
     fibers,total,chain,supplier,certs,care,end,pending:[...new Set(pending)]};
 }
+// Valor de un campo aunque no esté dibujado en pantalla (las preguntas por actor se generan al entrar a Contrastar)
+const fv=id=>val(id)||str(state.fields[id]);
 function processNotes(){
   const req=[...document.querySelectorAll('[id^="req-"]:checked')].map(x=>x.value);
+  const acts=selectedActors();
   return [
-    {title:'Contexto del proyecto',items:[['Prenda',val('g-name')],['Tipo',val('g-type')],['Uso',val('g-context')],['Función principal',val('g-function')],['Requisitos',req.join(', ')],['Presupuesto',val('g-budget')],['Disponibilidad',val('g-availability')],['Exigencias del proyecto',val('g-brief')],['Cliente',val('g-client')]]},
-    {title:'Primera elección (Reconocer)',items:[['Elección',state.initial?'Material '+state.initial:''],['Por qué',val('r-why')],['Qué consideró y qué dio por hecho',val('r-info')],['Qué pudo dejar fuera',val('r-left')],['Duda que tenía',val('r-doubt')]]},
+    {title:'Contexto del proyecto',items:[['Prenda',val('g-name')],['Tipo',val('g-type')],['Uso',val('g-context')],['Función principal',val('g-function')],['Requisitos',req.join(', ')],['Presupuesto',val('g-budget')],['Disponibilidad',val('g-availability')],['Exigencias del proyecto',val('g-brief')],['Cliente',val('g-client')],['Actores y entornos identificados',acts.map(a=>a.name).join(', ')]]},
+    {title:'Primera elección (Reconocer)',items:[['Elección',state.initial?'Material '+state.initial:''],['Por qué',val('r-why')],['Qué consideró y qué dio por hecho',val('r-info')],['Qué pudo dejar fuera',val('r-left')],['Duda que tenía',val('r-doubt')],['Asociaciones que reconoce',val('r-assoc')]]},
     {title:'Lo que aprendió (Explorar)',items:[['Materiales revisados',state.materials.map(x=>data[x]?.name).filter(Boolean).join(', ')],['Aprendizaje',val('e-learn')]]},
-    {title:'Tensiones y responsabilidades (Contrastar)',items:[['Material examinado',val('c-material')],['Criterio priorizado y a quién beneficia',val('q-priority')],['Etapas o impactos que pueden quedar fuera',val('q-left')],['Si conociera el origen o la fabricación',val('q-origin')],['Lo que puede explicar y respaldar',val('q-explain')],['Lo que no debe afirmar sin evidencia',val('q-claim')],['Lo que debe pedir al proveedor',val('q-ask')]]},
-    {title:'Decisión',items:[['Material o mezcla',val('d-material')],['Qué cambió o se mantuvo, y por qué',val('d-why')]]}
+    {title:'Actores, tensiones y responsabilidades (Contrastar)',items:[
+      ...acts.map(a=>[`Cómo involucra a: ${a.name}`,fv('q-act-'+a.id)]),
+      ['Tensiones que reconoce',tensions.filter(t=>state.tensions.includes(t.id)).map(t=>`${t.a} y ${t.b}`).join('; ')],
+      ['Cómo considerará las tensiones',val('q-tension')],
+      ['Material examinado',val('c-material')],['Criterio priorizado y a quién beneficia',val('q-priority')],['Etapas o impactos que pueden quedar fuera',val('q-left')],['Si conociera el origen o la fabricación',val('q-origin')],['Lo que puede explicar y respaldar',val('q-explain')],['Lo que no debe afirmar sin evidencia',val('q-claim')],['Lo que debe pedir al proveedor',val('q-ask')]]},
+    {title:'Decisión',items:[['Material o mezcla',val('d-material')],['Qué cambió o se mantuvo, y por qué',val('d-why')],['¿Tiene información suficiente para decidir?',$('d-insufficient')?.checked?'Todavía no':'']]}
   ];
 }
 function labelModel(){return Object.assign(modelFromRaw(collectRaw()),{process:processNotes()})}
@@ -361,9 +420,12 @@ function labelHTML(m,{notes=true,code='',qrInfo=null,viewer=false,stored=false}=
     <div class="lbrand"><img class="llogo" src="media/img/revalora-logo.png" alt="" width="36" height="36"><span>REVALORA</span></div>
     <p class="lkind">Etiqueta ampliada de la prenda${m.demo?' (ejemplo con datos ficticios)':''}</p>
     <h3 id="label-title">${esc(m.name)}</h3>
+    ${m.material?`<p class="lmaterial">Material: ${esc(m.material)}</p>`:''}
     <p class="lmeta">${m.designer?'Preparada por '+esc(m.designer)+'. ':''}${m.client?'Para '+esc(m.client)+'. ':''}${esc(m.date)}.</p>
   </header>
+  ${m.undecided?'<p class="lundecided">Quien diseñó esta prenda indica que aún no cuenta con información suficiente para cerrar la decisión del material.</p>':''}
   <div class="llegend" aria-label="Cómo leer esta etiqueta">${badge('verified')}${badge('declared')}${badge('estimated')}${badge('pending')}</div>
+  <p class="labsence">${esc(ABSENCE_NOTE)}</p>
   <section class="lsec"><h4>Composición</h4><dl>${comp}</dl></section>
   <section class="lsec"><h4>Origen y fabricación</h4><dl>${prod}</dl></section>
   <section class="lsec"><h4>Proveedor o fuente de la información</h4><p class="${m.supplier?'':'unknown'}">${esc(m.supplier||'No informado')}</p></section>
@@ -424,11 +486,14 @@ function labelText(m,{code='',url=''}={}){
   L.push('ETIQUETA AMPLIADA DE LA PRENDA'+(m.demo?' (EJEMPLO CON DATOS FICTICIOS)':''),'',`Prenda: ${m.name}`);
   if(m.designer)L.push(`Preparada por: ${m.designer}`);
   if(m.client)L.push(`Para: ${m.client}`);
+  if(m.material)L.push(`Material: ${m.material}`);
   L.push(`Fecha: ${m.date}`);
+  if(m.undecided)L.push('Quien diseñó esta prenda indica que aún no cuenta con información suficiente para cerrar la decisión del material.');
   if(code)L.push(`Código de control: ${code}`);
   if(url)L.push(`Ver en línea: ${url}`);
   L.push('','Cómo leer esta etiqueta:');
   Object.values(STATUS).forEach(s=>L.push(`  [${s.label}] ${s.help}`));
+  L.push(`  ${ABSENCE_NOTE}`);
   L.push('','COMPOSICIÓN');
   if(m.fibers.length){m.fibers.forEach(f=>L.push(`- ${f.fiber}${f.pct!=null?' '+pct(f.pct):''}. Origen: ${f.origin||'No informado'} [${st(f.status)}]`));if(m.total<100)L.push(`- ${pct(100-m.total)} restante: No informado`)}
   else L.push('- No informado');
@@ -523,7 +588,7 @@ function clearInputs(){
 function startDemo(){
   state.demo=true;
   Object.assign(state,{step:0,reached:LAST_STEP,initial:'',materials:[...DEMO.materials],openMaterial:DEMO.openMaterial,
-    fibers:DEMO.fibers.map(f=>({...f})),fields:{...DEMO.fields}});
+    fibers:DEMO.fibers.map(f=>({...f})),fields:{...DEMO.fields},tensions:[...(DEMO.tensions||[])]});
   clearInputs();restoreFields();
   chooseInitial(DEMO.initial);
   renderFibers();

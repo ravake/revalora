@@ -12,4 +12,4 @@ Cada archivo se llama como el código de control de la etiqueta, sin guion (por 
 
 No edites el contenido de los archivos: cualquier cambio, aunque sea un espacio, hace que la etiqueta deje de coincidir con su QR. Si necesitas corregir algo, genera una etiqueta nueva y un QR nuevo.
 
-`F9350E5B.json` es la etiqueta del ejemplo completo (datos ficticios).
+`9F99C3D5.json` es la etiqueta del ejemplo completo (datos ficticios). `F9350E5B.json` es la versión anterior del mismo ejemplo: se conserva para que los QR ya impresos sigan funcionando.

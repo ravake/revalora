@@ -362,6 +362,66 @@ body.viewer .app{display:none}
 .footer{display:flex;align-items:center;gap:.7rem;max-width:var(--wrap);margin:4rem auto 0;padding:1.25rem var(--gut) 2.5rem;border-top:1.5px solid var(--line);font-weight:600;font-size:.92rem}
 .footer img{border-radius:22%}
 
+/* ---------- Actores (Tu prenda) ---------- */
+.actor-checks{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.actor-check{align-items:flex-start}
+.actor-check input{margin-top:.2rem}
+.actor-check b{display:block;line-height:1.25}
+.actor-aspects{display:block;font-size:.86rem;color:var(--muted);line-height:1.35;margin-top:.15rem}
+.check-wide{margin-top:.25rem;max-width:68ch}
+
+/* ---------- Asociaciones preconcebidas (Reconocer) ---------- */
+.assoc{margin-top:2rem;padding-top:1.5rem;border-top:1.5px dashed var(--field)}
+.assoc h3{font-size:1.3rem;margin-bottom:.4rem}
+.assoc-list{list-style:none;margin:1rem 0 1.25rem;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.assoc-card{background:var(--sage-2);border-radius:var(--r-m);padding:1rem 1.1rem 1.1rem;display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}
+.assoc-card>p:last-child{margin:0;font-size:.95rem}
+.assoc-eq{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .45rem;font-weight:850;font-stretch:var(--condensed);text-transform:uppercase;font-size:1.65rem;line-height:1;color:var(--brown)}
+.assoc-sign{font-stretch:100%;font-weight:600}
+.assoc-tag{font-size:.74rem;font-weight:700;color:var(--brown);border:1.5px dashed var(--brown);border-radius:999px;padding:.18rem .6rem}
+
+/* ---------- Ciclo de vida en la ficha (Explorar) ---------- */
+.lifecycle{margin-top:1.25rem;border-top:1.5px solid var(--line);padding-top:1rem}
+.lifecycle h5{font-size:1rem;margin-bottom:.5rem}
+.lifecycle dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.75rem 1.25rem}
+.lifecycle dt{font-weight:700;font-size:.92rem}
+.lifecycle dd{margin:.15rem 0 0;font-size:.93rem}
+.lifecycle .hint{margin:.8rem 0 0}
+
+/* ---------- Actores e impactos (Contrastar) ---------- */
+.impact-legend{margin-top:.5rem}
+.imp-backed{color:var(--paper);background:var(--brown);border-color:var(--brown)}
+.imp-possible{color:var(--brown);background:var(--sage);border:1.5px dashed var(--brown)}
+.imp-none{color:var(--muted);background:transparent;border:1.5px dashed var(--muted)}
+.impact-table tbody th{min-width:12rem;width:12rem}
+.impact-table tr.is-marked th{background:var(--sage-2)}
+.actor-name{display:block;font-weight:700}
+.actor-flag{display:inline-block;margin:.3rem 0 .1rem;font-size:.7rem;font-weight:700;background:var(--sage);border-radius:999px;padding:.12rem .5rem}
+.impact-items{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.impact-items li{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem}
+.impact-none{margin:0}
+.pad{padding:1rem 1.1rem;margin:0}
+.actor-questions{margin-top:1.5rem}
+.actor-questions h4{font-size:1.1rem;margin-bottom:.8rem}
+.link-btn{border:0;background:none;padding:0;color:var(--brown);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:auto}
+
+/* ---------- Tensiones (Contrastar) ---------- */
+.tension-list{list-style:none;margin:1rem 0 1.25rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem}
+.tension-card{border:1.5px solid var(--line);border-radius:var(--r-m);background:var(--paper);padding:1rem 1.1rem;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;transition:border-color 140ms ease,background-color 140ms ease}
+.tension-card.on{border-color:var(--brown);background:var(--sage-2)}
+.tension-card>p:not(.tension-pair){margin:0;font-size:.95rem;flex:1}
+.tension-pair{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .45rem;font-weight:850;font-stretch:var(--condensed);text-transform:uppercase;font-size:1.4rem;line-height:1;color:var(--brown)}
+.tension-sign{font-stretch:100%;font-weight:600}
+.tension-btn[aria-pressed="true"]{background:var(--brown);color:var(--paper)}
+
+/* ---------- Estados de la información (Decidir) ---------- */
+.status-guide{margin-top:.25rem}
+.status-guide dt{min-width:15.5rem}
+.absence-note{background:var(--sage-2);border-left:4px solid var(--brown);border-radius:6px;padding:.7rem .9rem;max-width:68ch;margin:0}
+.lmaterial{margin:.6rem 0 0;font-weight:700;color:var(--paper)}
+.lundecided{margin:1.1rem 0 0;font-weight:700;border:1.5px dashed var(--brown);border-radius:var(--r-s);padding:.6rem .8rem}
+.labsence{font-size:.9rem;color:var(--muted);margin:.4rem 0 .2rem;max-width:68ch}
+
 /* ---------- Pantallas medianas y pequeñas ---------- */
 @media (max-width:980px){
   .hero{grid-template-columns:1fr}
@@ -372,7 +432,9 @@ body.viewer .app{display:none}
   .legend{grid-template-columns:1fr}
 }
 @media (max-width:720px){
-  .facts,.grid2,.levels,.pick-grid{grid-template-columns:1fr}
+  .facts,.grid2,.levels,.pick-grid,.assoc-list{grid-template-columns:1fr}
+  .status-guide dt{min-width:0}
+  .impact-table tbody th{min-width:9rem;width:9rem}
   .grid-wide{grid-template-columns:1fr}
   .chain-row,.chain-fields{grid-template-columns:1fr}
   .recap div,.lrow,.lproc dl div{grid-template-columns:1fr;gap:.15rem}
@@ -413,6 +475,7 @@ body.viewer .app{display:none}
   .panel.active,.reflect,.ficha{animation:fade 160ms ease}
   .label-wrap.reveal .label-out{animation:fade 160ms ease}
   .btn:active,.pick:active,.mat:active,.step-tab:active,.qr-opt:active{transform:none}
+  .tension-card{transition:none}
 }
 @keyframes fade{from{opacity:0}}
 
